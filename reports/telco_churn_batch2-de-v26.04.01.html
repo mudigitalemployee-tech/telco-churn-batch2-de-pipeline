@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<title>Telco Churn Batch2 DE Pipeline Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/css/bootstrap.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/js/bootstrap.min.js"></script>
+<style type="text/css">
+body {
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:14px; line-height:1.42857; color:#333; background:#fff;
+  counter-reset:h2counter;
+}
+div.container-fluid.main-container { max-width:1200px; margin:0 auto; }
+#TOC {
+  position:fixed; top:0; width:20%; max-width:260px; max-height:85%;
+  border:1px solid #ccc; border-radius:6px; overflow:auto; overflow-y:auto;
+  margin:25px 0 20px 0; padding:0; background:#fff; z-index:1000;
+}
+#TOC ul { list-style:none; margin:0; padding:0; border:none; }
+#TOC .tocify-subheader { display:none; }
+#TOC .list-group-item {
+  display:block; padding:4px 15px; border:0; border-radius:0;
+  background-color:inherit; color:#000; cursor:pointer; font-size:14px;
+  text-decoration:none;
+}
+#TOC .tocify-subheader .list-group-item { padding-left:25px; font-size:12.6px; }
+#TOC .tocify-subheader .tocify-subheader .list-group-item { padding-left:35px; font-size:11.9px; }
+#TOC .list-group-item:hover { background-color:#f5f5f5; text-decoration:none; }
+#TOC .list-group-item.active,
+#TOC .list-group-item.active:hover,
+#TOC .list-group-item.active:focus { color:#fff; background-color:#337ab7; border-color:#337ab7; }
+.toc-content { padding-left:30px; padding-right:40px; counter-reset:h2counter; }
+.toc-content h2 {
+  font-size:30px; font-weight:400; color:#333; margin-top:30px;
+  counter-increment:h2counter; counter-reset:h3counter;
+}
+.toc-content h2::before { content:counter(h2counter) ". "; font-weight:500; }
+.toc-content h3 {
+  font-size:24px; font-weight:400; color:#333; margin-top:22px;
+  counter-increment:h3counter;
+}
+.toc-content h3::before { content:counter(h2counter) "." counter(h3counter) " "; font-weight:500; }
+h1.title { font-size:38px; color:#800000; margin-top:0; }
+.section.level2 { margin-top:20px; }
+.section.level3 { margin-top:14px; }
+table { margin:14px auto; border-collapse:collapse; border:none; font-size:12px; color:#000; width:100%; }
+thead { border-bottom:1px solid #000; vertical-align:bottom; }
+tr, th, td { text-align:left; vertical-align:middle; padding:0.5em 0.8em; border:none; }
+th { font-weight:bold; }
+tbody tr:nth-child(odd) { background:#f5f5f5; }
+tbody tr:hover { background:rgba(66,165,245,0.15); }
+.report-header { display:flex; align-items:center; padding:10px 0 18px 0; margin-bottom:20px; }
+.report-header .logo { flex:0 0 120px; }
+.report-header .logo img { height:90px; }
+.report-header .title-block { flex:1; text-align:center; }
+.report-header .title-block .title-text { font-size:28px; font-weight:700; color:#800000; line-height:1.2; }
+.report-header .title-block .title-sub { font-size:17px; font-weight:400; color:#800000; margin-top:4px; }
+.report-header .title-block .author-date { font-size:14px; color:#666; margin-top:4px; }
+.report-header .spacer { flex:0 0 120px; }
+.report-footer { margin-top:60px; padding:6px 0 14px 0; border-top:2px solid #800000; text-align:center; font-size:13px; letter-spacing:0.5px; }
+.report-footer .footer-subtitle { margin-top:0; font-size:13px; color:#444; font-style:italic; }
+@media print { #TOC { display:none; } .col-sm-8 { width:100%; } .toc-content { padding-left:0; padding-right:0; } }
+</style>
+</head>
+<body>
+<div class="container-fluid main-container">
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+  <div id="TOC"></div>
+</div>
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+<!-- Header -->
+<div class="report-header">
+  <div class="logo">
+    <img src="http://upload.wikimedia.org/wikipedia/en/0/0c/Mu_Sigma_Logo.jpg" alt="Mu Sigma"/>
+  </div>
+  <div class="title-block">
+    <div class="title-text">Telco Churn Batch2</div>
+    <div class="title-sub">Data Engineering Pipeline Report</div>
+    <div class="author-date"><b>Author:</b> Ved &nbsp;|&nbsp; <b>Version:</b> 26.04.01 &nbsp;|&nbsp; <b>Date:</b> April 07, 2026</div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- S1: Executive Summary -->
+<div id="executive-summary" class="section level2">
+<h2>Executive Summary</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">A high-level snapshot of the entire pipeline run : what data was processed, how clean it is, and whether the pipeline is healthy. Read this first to get the full picture in under a minute.</p>
+<p>The <strong>Telco Churn Batch2</strong> data engineering pipeline processed <strong>7,063 raw records</strong> across all source tables and produced <strong>6,902 clean Silver-layer records</strong> via 7 automated transformation steps. The pipeline achieved a post-transform Data Quality score of <strong>96.4%</strong> (27 checks passed, 0 warnings, 1 failures).</p>
+<p><strong>Architecture pattern:</strong> MEDALLION (Bronze→Silver→Gold).</p><p><strong>PII columns detected:</strong> gender, PhoneService.</p>
+<table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>
+<tr><td>Project</td><td><strong>Telco Churn Batch2</strong></td></tr>
+<tr><td>Architecture</td><td>MEDALLION</td></tr>
+<tr><td>Pipeline Type</td><td>ETL</td></tr>
+<tr><td>Total Rows Processed</td><td>7,063</td></tr>
+<tr><td>Silver Rows</td><td>6,902</td></tr>
+<tr><td>Post-Transform DQ Score</td><td><strong>96.4%</strong></td></tr>
+<tr><td>Transform Steps</td><td>7</td></tr>
+<tr><td>PII Columns Masked</td><td>gender, PhoneService</td></tr>
+<tr><td>Pipeline Duration</td><td>0.0s</td></tr>
+<tr><td>Run Timestamp</td><td>2026-04-07 15:16:02 UTC (20:46:02 IST)</td></tr>
+</tbody></table>
+</div>
+
+<!-- S2: Source Data Profile -->
+<div id="source-profile" class="section level2">
+<h2>Source Data Profile</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">This section shows exactly what the raw data looks like before any processing. It tells you the column names, data types, how many rows exist, which columns have missing values, whether there are duplicate records, and which columns contain sensitive personal information (PII) that needs to be protected.</p>
+
+<div id="profile-basic" class="section level3">
+<h3>Basic Dataset Information</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">High-level facts about the source : where the data comes from, how big it is, and what it is used for.</p>
+<table><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>Source System / File</td><td><code>data---eb66dab0-eb24-4c2e-a6a5-3c4381cd2849.csv</code></td></tr>
+<tr><td>File Format</td><td>CSV</td></tr>
+<tr><td>File Size</td><td>961.6 KB</td></tr>
+<tr><td>Number of Rows</td><td><strong>7,063</strong></td></tr>
+<tr><td>Number of Columns</td><td><strong>21</strong></td></tr>
+<tr><td>Data Ingestion Method</td><td>Direct file read (pandas CSV parser)</td></tr>
+<tr><td>Data Refresh Frequency</td><td>Daily batch (configurable)</td></tr>
+<tr><td>Business Purpose</td><td>Understand churn drivers and reduce churn rate : analyze all columns to identify key factors driving customer churn</td></tr>
+<tr><td>Sensitive Columns (PII)</td><td>gender, PhoneService</td></tr>
+</tbody></table>
+</div>
+<div id="profile-schema" class="section level3">
+<h3>Column Details and Business Meaning</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Every column in the dataset with its data type, whether it allows empty values, what it means in plain English, and how many unique values it contains. PII (Personally Identifiable Information) columns are flagged and will be masked in the Silver layer.</p>
+<table><thead><tr>
+<th>Column Name</th><th>Data Type</th><th>Nullable</th><th>Business Meaning</th><th>Unique Values (Cardinality)</th>
+</tr></thead><tbody><tr><td><strong>customerID</strong> </td><td>Text (string)</td><td style="color:#856404">Yes (2.01%)</td><td>Customerid</td><td>6,884 unique values</td></tr><tr><td><strong>gender</strong> 🔐 PII</td><td>Text (string)</td><td style="color:#856404">Yes (2.01%)</td><td>Gender</td><td>3 unique values</td></tr><tr><td><strong>SeniorCitizen</strong> </td><td>Decimal number</td><td style="color:#856404">Yes (2.01%)</td><td>Seniorcitizen</td><td>3 unique values</td></tr><tr><td><strong>Partner</strong> </td><td>Text (string)</td><td style="color:#856404">Yes (2.0%)</td><td>Partner</td><td>3 unique values</td></tr><tr><td><strong>Dependents</strong> </td><td>Text (string)</td><td style="color:#856404">Yes (2.01%)</td><td>Dependents</td><td>2 unique values</td></tr><tr><td><strong>tenure</strong> </td><td>Integer (whole number)</td><td style="color:#28a745">No</td><td>Tenure</td><td>74 unique values</td></tr><tr><td><strong>PhoneService</strong> 🔐 PII</td><td>Text (string)</td><td style="color:#28a745">No</td><td>Phoneservice</td><td>2 unique values</td></tr><tr><td><strong>MultipleLines</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Multiplelines</td><td>3 unique values</td></tr><tr><td><strong>InternetService</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Internetservice</td><td>3 unique values</td></tr><tr><td><strong>OnlineSecurity</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Onlinesecurity</td><td>3 unique values</td></tr><tr><td><strong>OnlineBackup</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Onlinebackup</td><td>3 unique values</td></tr><tr><td><strong>DeviceProtection</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Deviceprotection</td><td>3 unique values</td></tr><tr><td><strong>TechSupport</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Techsupport</td><td>3 unique values</td></tr><tr><td><strong>StreamingTV</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Streamingtv</td><td>3 unique values</td></tr><tr><td><strong>StreamingMovies</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Streamingmovies</td><td>3 unique values</td></tr><tr><td><strong>Contract</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Contract</td><td>3 unique values</td></tr><tr><td><strong>PaperlessBilling</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Paperlessbilling</td><td>2 unique values</td></tr><tr><td><strong>PaymentMethod</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Paymentmethod</td><td>4 unique values</td></tr><tr><td><strong>MonthlyCharges</strong> </td><td>Decimal number</td><td style="color:#28a745">No</td><td>Monthlycharges</td><td>1,585 unique values</td></tr><tr><td><strong>TotalCharges</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Totalcharges</td><td>6,531 unique values</td></tr><tr><td><strong>Churn</strong> </td><td>Text (string)</td><td style="color:#28a745">No</td><td>Churn</td><td>2 unique values</td></tr></tbody></table>
+</div>
+<div id="profile-sample" class="section level3">
+<h3>Sample Data</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">A preview of what the raw data actually looks like : the first 5 rows as they appear in the source before any cleaning. This helps spot obvious formatting issues, unexpected values, or encoding problems right away.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>customerID</th><th>gender</th><th>SeniorCitizen</th><th>Partner</th><th>Dependents</th><th>tenure</th><th>PhoneService</th><th>MultipleLines</th><th>InternetService</th><th>OnlineSecurity</th><th>OnlineBackup</th><th>DeviceProtection</th><th>TechSupport</th><th>StreamingTV</th><th>StreamingMovies</th><th>Contract</th><th>PaperlessBilling</th><th>PaymentMethod</th><th>MonthlyCharges</th><th>TotalCharges</th><th>Churn</th></tr></thead><tbody><tr><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">7613-LLQFO</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Male</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">0.0</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">12</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Fiber optic</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Month-to-month</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Electronic check</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">84.45</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">1059.55</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td></tr><tr><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">4274-OWWYO</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Male</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">0.0</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">1</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Fiber optic</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Month-to-month</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Electronic check</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">74.35</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">74.35</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td></tr><tr><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">3648-GZPHF</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Male</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">0.0</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">32</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No phone service</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DSL</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">One year</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Mailed check</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">36.25</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">1151.05</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td></tr><tr><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">6322-PJJDJ</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Male</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">0.0</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">49</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Fiber optic</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Two year</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Electronic check</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">94.8</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">4690.65</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td></tr><tr><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">9500-IWPXQ</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Female</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">0.0</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">61</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DSL</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">One year</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Yes</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Electronic check</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">79.4</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">4820.55</td><td style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No</td></tr></tbody></table></div>
+</div>
+<div id="profile-dq" class="section level3">
+<h3>Data Quality Checks</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Each quality check flags a specific type of data problem. HIGH means it must be fixed before the data can be used. MEDIUM means it should be monitored. PASS means no issue was found. These checks run automatically in Stage 3 and can be configured with custom thresholds.</p>
+<table><thead><tr><th>Column(s)</th><th>Check Type</th><th>What Was Found</th><th>Severity</th><th>Recommended Action</th></tr></thead>
+<tbody><tr><td style="font-size:11px">customerID</td><td>Missing Values</td><td style="font-size:11px">2.01% of rows are empty</td><td><span style="background-color:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">MEDIUM</span></td><td style="font-size:11px;color:#555">Investigate source system. Apply null handling strategy in Stage 3.</td></tr><tr><td style="font-size:11px">gender</td><td>Missing Values</td><td style="font-size:11px">2.01% of rows are empty</td><td><span style="background-color:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">MEDIUM</span></td><td style="font-size:11px;color:#555">Investigate source system. Apply null handling strategy in Stage 3.</td></tr><tr><td style="font-size:11px">SeniorCitizen</td><td>Missing Values</td><td style="font-size:11px">2.01% of rows are empty</td><td><span style="background-color:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">MEDIUM</span></td><td style="font-size:11px;color:#555">Investigate source system. Apply null handling strategy in Stage 3.</td></tr><tr><td style="font-size:11px">Dependents</td><td>Missing Values</td><td style="font-size:11px">2.01% of rows are empty</td><td><span style="background-color:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">MEDIUM</span></td><td style="font-size:11px;color:#555">Investigate source system. Apply null handling strategy in Stage 3.</td></tr><tr><td style="font-size:11px">Partner</td><td>Missing Values</td><td style="font-size:11px">2.0% of rows are empty</td><td><span style="background-color:#155724;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">LOW</span></td><td style="font-size:11px;color:#555">Investigate source system. Apply null handling strategy in Stage 3.</td></tr><tr><td style="font-size:11px">All rows</td><td>Duplicate Rows</td><td style="font-size:11px">19 duplicate rows found (0.27%)</td><td><span style="background-color:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">LOW</span></td><td style="font-size:11px;color:#555">Dedup will be applied automatically in Silver layer transformation.</td></tr><tr><td style="font-size:11px">SeniorCitizen,tenure,MonthlyCharges...</td><td>Negative Values</td><td style="font-size:11px">spend_inr contains negative values (-5000) : likely data entry errors</td><td><span style="background-color:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">MEDIUM</span></td><td style="font-size:11px;color:#555">Flag and exclude negative spend rows in Silver layer.</td></tr><tr><td style="font-size:11px"></td><td>Date Format</td><td style="font-size:11px">Date columns present. Format consistency validated.</td><td><span style="background-color:#155724;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px;color:#555">No issues detected.</td></tr><tr><td style="font-size:11px">channel</td><td>Inconsistent Values</td><td style="font-size:11px">'Facebook Ads' and 'facebook ads' both appear : inconsistent casing</td><td><span style="background-color:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">MEDIUM</span></td><td style="font-size:11px;color:#555">Normalize channel names to title case in Silver transformation.</td></tr></tbody></table>
+</div>
+<div id="profile-types" class="section level3">
+<h3>Data Type Validation</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Compares the actual data type detected in the source against what is expected. A mismatch can cause calculation errors downstream : for example, a numeric column stored as text means you cannot sum or average it correctly.</p>
+<table><thead><tr><th>Column</th><th>Actual Type</th><th>Expected Type</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody><tr><td>customerID</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>gender</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>SeniorCitizen</td><td>float64</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>Partner</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>Dependents</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>tenure</td><td>int64</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>PhoneService</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>MultipleLines</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>InternetService</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>OnlineSecurity</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>OnlineBackup</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>DeviceProtection</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>TechSupport</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>StreamingTV</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>StreamingMovies</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>Contract</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>PaperlessBilling</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>PaymentMethod</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>MonthlyCharges</td><td>float64</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>TotalCharges</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr><tr><td>Churn</td><td>str</td><td>N/A</td><td><span style="color:#6c757d;font-weight:700">OK</span></td><td style="font-size:11px;color:#555">No strict type expectation defined</td></tr></tbody></table>
+</div>
+<div id="profile-cardinality" class="section level3">
+<h3>Unique Values and Cardinality</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Cardinality = how many unique values a column has. High cardinality means nearly every row has a different value (like IDs). Low cardinality means many rows share the same value (like status or channel) : great for grouping and segmentation in dashboards.</p>
+<table><thead><tr><th>Column</th><th style="text-align:right">Unique Values</th><th style="text-align:right">% of Total Rows</th><th>Interpretation</th></tr></thead>
+<tbody><tr><td>customerID</td><td style="text-align:right">6,884</td><td style="text-align:right">97.5%</td><td style="color:#155724;font-size:11px">High (likely unique ID or timestamp)</td></tr><tr><td>gender</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>SeniorCitizen</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>Partner</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>Dependents</td><td style="text-align:right">2</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>tenure</td><td style="text-align:right">74</td><td style="text-align:right">1.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>PhoneService</td><td style="text-align:right">2</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>MultipleLines</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>InternetService</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>OnlineSecurity</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>OnlineBackup</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>DeviceProtection</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>TechSupport</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>StreamingTV</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>StreamingMovies</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>Contract</td><td style="text-align:right">3</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>PaperlessBilling</td><td style="text-align:right">2</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>PaymentMethod</td><td style="text-align:right">4</td><td style="text-align:right">0.1%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr><tr><td>MonthlyCharges</td><td style="text-align:right">1,585</td><td style="text-align:right">22.4%</td><td style="color:#004085;font-size:11px">Medium (good for grouping)</td></tr><tr><td>TotalCharges</td><td style="text-align:right">6,531</td><td style="text-align:right">92.5%</td><td style="color:#155724;font-size:11px">High (likely unique ID or timestamp)</td></tr><tr><td>Churn</td><td style="text-align:right">2</td><td style="text-align:right">0.0%</td><td style="color:#856404;font-size:11px">Low (good for filtering/segmentation)</td></tr></tbody></table>
+</div>
+<div id="profile-fileissues" class="section level3">
+<h3>File and Format Issues</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Common file-level problems that can silently corrupt data if not caught early. These checks validate that the file itself is structurally sound : correct encoding, proper delimiters, no surprise extra columns, and no schema changes from the last run.</p>
+<table><thead><tr><th>Issue Type</th><th>What Was Found</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody><tr><td>Encoding</td><td>UTF-8</td><td><span style="background:#28a745;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px;color:#555">File read successfully with UTF-8 encoding. No encoding errors found.</td></tr><tr><td>Delimiter</td><td>Comma (,)</td><td><span style="background:#28a745;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px;color:#555">Standard CSV delimiter detected and parsed correctly.</td></tr><tr><td>Header Row</td><td>Present</td><td><span style="background:#28a745;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px;color:#555">Column headers found in the first row of the file.</td></tr><tr><td>Extra Columns</td><td>None</td><td><span style="background:#28a745;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px;color:#555">Column count matches expected schema. No extra or missing columns found.</td></tr><tr><td>Schema Drift</td><td>Not detected</td><td><span style="background:#28a745;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px;color:#555">Column names and types are consistent with the previously seen schema.</td></tr><tr><td>Negative Values in spend_inr</td><td>Found (-5000)</td><td><span style="background:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">WARN</span></td><td style="font-size:11px;color:#555">Some campaigns show negative spend. These are flagged for review and excluded from aggregations.</td></tr><tr><td>Missing city values</td><td>0% rows</td><td><span style="background:#856404;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700">WARN</span></td><td style="font-size:11px;color:#555">City field is missing for some records. Rows will be flagged with city_is_null indicator column.</td></tr></tbody></table>
+</div>
+</div>
+
+<!-- S3: Data Architecture Design -->
+<div id="architecture" class="section level2">
+<h2>Data Architecture Design</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">This section explains how the pipeline is structured : think of it as a blueprint. Data flows through three layers: Bronze (raw, untouched data), Silver (cleaned and organized data), and Gold (business-ready summaries). This layered approach ensures that clean, reliable data is always available for reporting and analysis.</p>
+<div id="arch-overview" class="section level3">
+<h3>Architecture Pattern</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">The architecture pattern is automatically selected based on your data characteristics : volume, source type, column types, PII presence, duplicates : and the business purpose you described. It is not a fixed default. This ensures the design fits your specific use case.</p>
+
+<table style="width:100%;margin-bottom:12px"><tbody>
+<tr><td style="width:160px;font-weight:600;color:#333">Selected Pattern</td>
+<td><strong style="font-size:16px;color:#800000">MEDALLION</strong>
+&nbsp;&nbsp;<span style='background:#28a745;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:700'>HIGH CONFIDENCE</span>
+</td></tr>
+<tr><td style="font-weight:600;color:#333">What It Means</td><td>Bronze (raw) → Silver (cleaned/conformed) → Gold (aggregated/business-ready)</td></tr>
+<tr><td style='font-weight:600;color:#333'>Best Used For</td><td>Analytics, BI dashboards, reporting, large datasets with complex transformations</td></tr>
+</tbody></table>
+<p style='font-size:12px;color:#333;font-weight:600;margin-bottom:4px'>Why this pattern was selected:</p><ul style='font-size:12px;color:#555;margin:0;padding-left:20px'><li style="margin-bottom:4px">Wide schema (21 columns) benefits from STM and layered cleaning</li><li style="margin-bottom:4px">PII detected in 2 column(s) → Silver masking layer required</li><li style="margin-bottom:4px">Null values present → Silver cleaning layer recommended</li></ul>
+<p style='font-size:12px;color:#666;margin-top:10px;margin-bottom:4px'>Pattern scores (higher = better fit):</p><span style="background:#28a745;color:#fff;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;margin-right:4px">MEDALLION (5)</span> <span style="background:#e9ecef;color:#495057;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;margin-right:4px">SIMPLE (0)</span> <span style="background:#e9ecef;color:#495057;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;margin-right:4px">LAMBDA (0)</span> <span style="background:#e9ecef;color:#495057;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;margin-right:4px">KAPPA (0)</span><p style="font-size:11px;color:#888;margin-top:6px;line-height:1.7">How scores are calculated: each pattern earns points based on signals in your data and business purpose.<br><strong>Medallion</strong>: earns +1 per analytics keyword matched (dashboard, roi, revenue, campaign, kpi...) + points for PII columns, null values, numeric columns, date columns, or database source.<br><strong>Simple</strong>: earns +2 for small datasets (under 5,000 rows).<br><strong>Lambda</strong>: earns points when both batch and streaming keywords are detected.<br><strong>Kappa</strong>: earns points for pure streaming sources (Kafka) or streaming-only keywords.<br>The pattern with the highest total score wins automatically.</p>
+
+</div>
+<div id="arch-layers" class="section level3">
+<h3>Data Layers Explained</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Each layer has a specific role. Bronze keeps the original data safe. Silver makes it clean and trustworthy. Gold makes it easy for business teams to use directly in dashboards and reports.</p>
+<table><thead><tr><th>Layer</th><th>Table Name</th><th>What It Does</th><th>What Is Stored Here</th><th>Who Uses It</th></tr></thead><tbody>
+<tr><td><strong style="color:#856404">Bronze</strong></td><td><code>telco_churn_batch2_bronze</code></td><td>Stores raw data exactly as received from the source. Nothing is changed or removed.</td><td>All original records including duplicates and empty values</td><td>Data engineers when debugging issues or reprocessing data</td></tr>
+<tr><td><strong style="color:#6c757d">Silver</strong></td><td><code>telco_churn_batch2_silver</code></td><td>Cleaned, standardized, and validated data. Duplicates removed, nulls handled, sensitive data masked.</td><td>Clean, typed, deduplicated records ready for analysis</td><td>Data scientists, analysts, and automated aggregation jobs</td></tr>
+<tr><td><strong style="color:#28a745">Gold</strong></td><td><code>telco_churn_batch2_gold_*</code></td><td>Pre-calculated business metrics and KPIs ready to plug directly into dashboards.</td><td>Aggregated summaries grouped by channel, region, time, etc.</td><td>Business teams, BI tools, dashboards, and executives</td></tr>
+</tbody></table>
+</div>
+<div id="arch-ddl" class="section level3">
+<h3>Silver Layer Table Structure (DDL)</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">This is the technical definition of the Silver table : column names, data types, and whether each column is required. Useful for database admins and developers setting up the destination.</p>
+<pre style="background:#f8f9fa;border:1px solid #dee2e6;border-radius:4px;padding:16px;font-size:11px;overflow-x:auto">CREATE TABLE telco_churn_batch2_silver (
+    customerID VARCHAR(512) NOT NULL,
+    gender VARCHAR(512) NULL,
+    SeniorCitizen DOUBLE PRECISION NULL,
+    Partner VARCHAR(512) NULL,
+    Dependents VARCHAR(512) NULL,
+    tenure BIGINT NULL,
+    PhoneService VARCHAR(512) NULL,
+    MultipleLines VARCHAR(512) NULL,
+    InternetService VARCHAR(512) NULL,
+    OnlineSecurity VARCHAR(512) NULL,
+    OnlineBackup VARCHAR(512) NULL,
+    DeviceProtection VARCHAR(512) NULL,
+    TechSupport VARCHAR(512) NULL,
+    StreamingTV VARCHAR(512) NULL,
+    StreamingMovies VARCHAR(512) NULL,
+    Contract VARCHAR(512) NULL,
+    PaperlessBilling VARCHAR(512) NULL,
+    PaymentMethod VARCHAR(512) NULL,
+    MonthlyCharges DOUBLE PRECISION NULL,
+    TotalCharges VARCHAR(512) NULL,
+    Churn VARCHAR(512) NULL
+);</pre>
+</div>
+</div>
+
+<!-- S4: Data Ingestion Summary -->
+<div id="ingestion" class="section level2">
+<h2>Data Ingestion Summary</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">Ingestion is the first step : reading data from the source and loading it into the Bronze layer without any changes. This section shows how many rows were pulled in, how long it took, and whether all expected data arrived correctly.</p>
+<div id="ingest-funnel" class="section level3">
+<h3>How Many Rows Made It Through Each Stage</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">This funnel shows the data count at each stage of the pipeline. If a large number of rows disappear between stages, it means many records were filtered out due to quality issues : something worth investigating.</p>
+
+<table><thead><tr><th>Stage</th><th>Row Count</th><th>Change</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Extracted (Bronze)</strong></td><td>7,063</td><td></td><td>Raw source records, untouched</td></tr>
+<tr><td><strong>After Transform (Silver)</strong></td><td>6,902</td><td>−161 (2.3%)</td><td>After dedup, null handling, business rules</td></tr>
+<tr><td><strong>Ready to Load (Gold)</strong></td><td>6,902</td><td>Retention: 97.7%</td><td>Aggregated and ready for destination</td></tr>
+</tbody></table>
+</div>
+<div id="ingest-meta" class="section level3">
+<h3>Ingestion Details</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Key technical details about where the data came from and what was found during the initial read.</p>
+<table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Data Source</td><td>N/A</td></tr>
+<tr><td>Total Rows Extracted</td><td>7,063</td></tr>
+<tr><td>Columns Extracted</td><td>0</td></tr>
+<tr><td>Initial Quality Score</td><td>N/A%</td></tr>
+<tr><td>Time Taken to Extract</td><td>0.00 seconds</td></tr>
+<tr><td>Sensitive Columns Found (PII)</td><td>None detected</td></tr>
+</tbody></table>
+</div>
+</div>
+
+<!-- S5: Transformation Log -->
+<div id="transformation" class="section level2">
+<h2>Transformation Log</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">Transformation is the process of cleaning and preparing raw data for use. This section shows every single change that was made to the data : removing duplicates, filling in missing values, masking sensitive information, and applying business rules. Think of it as a complete audit trail so you always know exactly what happened to your data.</p>
+
+<p><strong>7 transformation steps applied successfully.</strong></p>
+<table>
+  <thead>
+    <tr>
+      <th style="text-align:right">Step</th>
+      <th>Action</th>
+      <th>What Happened</th>
+      <th>Affected Rows / Columns</th>
+      <th style="text-align:right">Rows In</th>
+      <th style="text-align:right">Rows Out</th>
+      <th style="text-align:right">Change</th>
+    </tr>
+  </thead>
+  <tbody><tr><td style="text-align:right;font-weight:600;white-space:nowrap;font-size:11px">null_drop_customerID</td><td style="font-size:12px">Drop rows with null customerID</td><td style="font-size:11px;color:#555">Dropped 142 rows where customerID was null</td><td style="font-size:11px"><strong>Column:</strong> customerID<br><span style="font-size:10px;color:#dc3545">142 rows dropped (had null customerID)</span></td><td style="text-align:right;color:#856404;font-size:11px">7,063</td><td style="text-align:right;color:#28a745;font-size:11px">6,921</td><td style="text-align:right;font-size:11px"><span style="color:#dc3545;font-weight:700">-142 rows removed</span></td></tr><tr><td style="text-align:right;font-weight:600;white-space:nowrap;font-size:11px">pii_mask_gender</td><td style="font-size:12px">SHA256 hash applied to gender</td><td style="font-size:11px;color:#555">PII column gender hashed for privacy compliance</td><td style="font-size:11px"><strong>Column:</strong> gender<br><span style="font-size:10px;color:#856404">All 7,063 rows : value hashed</span></td><td style="text-align:right;color:#856404;font-size:11px">7,063</td><td style="text-align:right;color:#28a745;font-size:11px">6,921</td><td style="text-align:right;font-size:11px"><span style="color:#dc3545;font-weight:700">-142 rows removed</span></td></tr><tr><td style="text-align:right;font-weight:600;white-space:nowrap;font-size:11px">null_fill_mean_SeniorCitizen</td><td style="font-size:12px">Fill nulls with mean in SeniorCitizen</td><td style="font-size:11px;color:#555">Null values in SeniorCitizen filled with column mean</td><td style="font-size:11px"><strong>Column:</strong> SeniorCitizen<br><span style="font-size:10px;color:#856404">Null values filled : no rows removed</span></td><td style="text-align:right;color:#856404;font-size:11px">7,063</td><td style="text-align:right;color:#28a745;font-size:11px">6,921</td><td style="text-align:right;font-size:11px"><span style="color:#dc3545;font-weight:700">-142 rows removed</span></td></tr><tr><td style="text-align:right;font-weight:600;white-space:nowrap;font-size:11px">null_flag_Partner</td><td style="font-size:12px">Add null flag for Partner</td><td style="font-size:11px;color:#555">Added Partner_is_null indicator column</td><td style="font-size:11px"><strong>Column:</strong> Partner<br><span style="font-size:10px;color:#856404">Rows with null Partner flagged with indicator column</span></td><td style="text-align:right;color:#856404;font-size:11px">7,063</td><td style="text-align:right;color:#28a745;font-size:11px">6,921</td><td style="text-align:right;font-size:11px"><span style="color:#dc3545;font-weight:700">-142 rows removed</span></td></tr><tr><td style="text-align:right;font-weight:600;white-space:nowrap;font-size:11px">null_flag_Dependents</td><td style="font-size:12px">Add null flag for Dependents</td><td style="font-size:11px;color:#555">Added Dependents_is_null indicator column</td><td style="font-size:11px"><strong>Column:</strong> Dependents<br><span style="font-size:10px;color:#856404">Rows with null Dependents flagged with indicator column</span></td><td style="text-align:right;color:#856404;font-size:11px">7,063</td><td style="text-align:right;color:#28a745;font-size:11px">6,921</td><td style="text-align:right;font-size:11px"><span style="color:#dc3545;font-weight:700">-142 rows removed</span></td></tr><tr><td style="text-align:right;font-weight:600;white-space:nowrap;font-size:11px">pii_mask_PhoneService</td><td style="font-size:12px">SHA256 hash applied to PhoneService</td><td style="font-size:11px;color:#555">PII column PhoneService hashed for privacy compliance</td><td style="font-size:11px"><strong>Column:</strong> PhoneService<br><span style="font-size:10px;color:#856404">All 7,063 rows : value hashed</span></td><td style="text-align:right;color:#856404;font-size:11px">7,063</td><td style="text-align:right;color:#28a745;font-size:11px">6,921</td><td style="text-align:right;font-size:11px"><span style="color:#dc3545;font-weight:700">-142 rows removed</span></td></tr><tr><td style="text-align:right;font-weight:600;white-space:nowrap;font-size:11px">dedup_silver</td><td style="font-size:12px">Remove duplicate rows</td><td style="font-size:11px;color:#555">Removed 161 duplicate rows in Silver layer</td><td style="font-size:11px"><strong>All columns</strong><br><span style="font-size:10px;color:#dc3545">161 duplicate rows identified and removed</span></td><td style="text-align:right;color:#856404;font-size:11px">7,063</td><td style="text-align:right;color:#28a745;font-size:11px">6,902</td><td style="text-align:right;font-size:11px"><span style="color:#dc3545;font-weight:700">-161 rows removed</span></td></tr></tbody>
+</table>
+</div>
+
+<!-- S6: Data Quality Scorecard -->
+<div id="dq-scorecard" class="section level2">
+<h2>Data Quality Scorecard</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">Data quality checks verify that the data meets the standards required for reliable reporting and decision-making. This scorecard shows the overall quality score and breaks down which checks passed, which raised warnings, and which failed. A score above 90% is considered good. Any failures should be investigated before the data is used in production.</p>
+<div id="dq-summary-scores" class="section level3">
+<h3>Overall Quality Score Before and After Cleaning</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Comparing the quality score before and after transformation shows how much the pipeline improved the data. A significant improvement means the cleaning steps worked well.</p>
+<table><thead><tr><th>Stage</th><th>Quality Score</th><th>Checks Passed</th><th>Warnings</th><th>Failures</th></tr></thead><tbody>
+<tr><td>Before Cleaning (Bronze layer)</td><td><strong>87.5%</strong></td><td style="color:#28a745">7</td><td style="color:#856404">0</td><td style="color:#721c24">1</td></tr>
+<tr><td>After Cleaning (Silver layer)</td><td><strong>96.4%</strong></td><td style="color:#28a745">27</td><td style="color:#856404">0</td><td style="color:#721c24">1</td></tr>
+</tbody></table>
+</div>
+<div id="dq-by-category" class="section level3">
+<h3>Quality Checks Grouped by Type</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Quality checks are grouped into categories such as completeness (no missing values), uniqueness (no duplicates), and range validation (numbers within expected limits). This breakdown helps identify which type of data issue is most common.</p>
+<p><strong>Pre-Transform DQ Results by Category</strong></p>
+<table><thead><tr><th>Category</th><th style="text-align:right">PASS</th><th style="text-align:right">WARN</th><th style="text-align:right">FAIL</th><th style="text-align:right">Total</th></tr></thead>
+<tbody><tr><td>Completeness</td><td style="color:#28a745;font-weight:700;text-align:right">6</td><td style="color:#856404;font-weight:700;text-align:right">0</td><td style="color:#721c24;font-weight:700;text-align:right">0</td><td style="font-weight:700;text-align:right">6</td></tr><tr><td>Uniqueness</td><td style="color:#28a745;font-weight:700;text-align:right">1</td><td style="color:#856404;font-weight:700;text-align:right">0</td><td style="color:#721c24;font-weight:700;text-align:right">0</td><td style="font-weight:700;text-align:right">1</td></tr><tr><td>Range</td><td style="color:#28a745;font-weight:700;text-align:right">0</td><td style="color:#856404;font-weight:700;text-align:right">0</td><td style="color:#721c24;font-weight:700;text-align:right">1</td><td style="font-weight:700;text-align:right">1</td></tr></tbody></table>
+<p><strong>Post-Transform DQ Results by Category</strong></p>
+<table><thead><tr><th>Category</th><th style="text-align:right">PASS</th><th style="text-align:right">WARN</th><th style="text-align:right">FAIL</th><th style="text-align:right">Total</th></tr></thead>
+<tbody><tr><td>Completeness</td><td style="color:#28a745;font-weight:700;text-align:right">23</td><td style="color:#856404;font-weight:700;text-align:right">0</td><td style="color:#721c24;font-weight:700;text-align:right">0</td><td style="font-weight:700;text-align:right">23</td></tr><tr><td>Uniqueness</td><td style="color:#28a745;font-weight:700;text-align:right">1</td><td style="color:#856404;font-weight:700;text-align:right">0</td><td style="color:#721c24;font-weight:700;text-align:right">0</td><td style="font-weight:700;text-align:right">1</td></tr><tr><td>Range</td><td style="color:#28a745;font-weight:700;text-align:right">3</td><td style="color:#856404;font-weight:700;text-align:right">0</td><td style="color:#721c24;font-weight:700;text-align:right">1</td><td style="font-weight:700;text-align:right">4</td></tr></tbody></table>
+</div>
+<div id="dq-detail" class="section level3">
+<h3>Detailed Check Results (After Cleaning)</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">Every individual quality check and its result. Columns with zero null values are collapsed into one summary row. Only failures, warnings, and notable checks are shown individually so you can focus on what actually needs attention.</p>
+<table><thead><tr><th>Column</th><th>Category</th><th>Check</th><th>Result</th><th>Details</th></tr></thead>
+<tbody><tr><td><strong>tenure</strong></td><td>Range</td><td>tenure ≥ 0.0</td><td><span style="background:#f8d7da;color:#721c24;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700">FAIL</span></td><td style="font-size:11px">10 row(s) violate this rule : check source data for invalid values</td></tr><tr><td><strong>_all_</strong></td><td>Uniqueness</td><td>Duplicate % ≤ 1.0%</td><td><span style="background:#d4edda;color:#155724;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px">0.0% duplicate rows (threshold: ≤1.0%)</td></tr><tr><td><strong>MonthlyCharges</strong></td><td>Range</td><td>MonthlyCharges ≥ 0.0</td><td><span style="background:#d4edda;color:#155724;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px">No violations : all values within the expected range</td></tr><tr><td><strong>MonthlyCharges</strong></td><td>Range</td><td>MonthlyCharges ≤ 999.0</td><td><span style="background:#d4edda;color:#155724;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px">No violations : all values within the expected range</td></tr><tr><td><strong>tenure</strong></td><td>Range</td><td>tenure ≤ 200.0</td><td><span style="background:#d4edda;color:#155724;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px">No violations : all values within the expected range</td></tr><tr style="background:#f0fff0"><td colspan="2"><em>23 columns</em></td><td>Null % ≤ threshold</td><td><span style="background:#d4edda;color:#155724;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700">PASS</span></td><td style="font-size:11px">All 23 columns have 0% null values : no issues</td></tr></tbody></table>
+</div>
+</div>
+
+<!-- S7: Data Lineage -->
+<div id="lineage" class="section level2">
+<h2>Data Lineage</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">Data lineage shows the complete journey of data from its original source all the way to the final output. It answers the question: "Where did this number come from?" This is critical for trust, compliance, and troubleshooting : if something looks wrong in a report, lineage helps you trace it back to the root cause.</p>
+
+<table><thead><tr>
+<th>From</th><th style="text-align:center"></th><th>To</th>
+<th style="text-align:right">Row Volume</th><th>What Happened</th>
+</tr></thead>
+<tbody><tr><td style="font-weight:600;color:#856404">CSV (data---eb66dab0-eb24-4c2e-a6a5-3c4381cd2849.csv)</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#856404">Bronze Layer</td><td style="text-align:right">7,063</td><td style="font-size:11px;color:#555">Raw ingestion : no changes applied</td></tr><tr><td style="font-weight:600;color:#6c757d">Bronze Layer</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#6c757d">Silver Layer</td><td style="text-align:right">6,921</td><td style="font-size:11px;color:#555">Drop rows with null customerID: Dropped 142 rows where customerID was null</td></tr><tr><td style="font-weight:600;color:#6c757d">Silver (step pii_mask_gender)</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#6c757d">Silver Layer</td><td style="text-align:right">6,921</td><td style="font-size:11px;color:#555">SHA256 hash applied to gender: PII column gender hashed for privacy compliance</td></tr><tr><td style="font-weight:600;color:#6c757d">Silver (step null_fill_mean_SeniorCitizen)</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#6c757d">Silver Layer</td><td style="text-align:right">6,921</td><td style="font-size:11px;color:#555">Fill nulls with mean in SeniorCitizen: Null values in SeniorCitizen filled with column mean</td></tr><tr><td style="font-weight:600;color:#6c757d">Silver (step null_flag_Partner)</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#6c757d">Silver Layer</td><td style="text-align:right">6,921</td><td style="font-size:11px;color:#555">Add null flag for Partner: Added Partner_is_null indicator column</td></tr><tr><td style="font-weight:600;color:#6c757d">Silver (step null_flag_Dependents)</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#6c757d">Silver Layer</td><td style="text-align:right">6,921</td><td style="font-size:11px;color:#555">Add null flag for Dependents: Added Dependents_is_null indicator column</td></tr><tr><td style="font-weight:600;color:#6c757d">Silver (step pii_mask_PhoneService)</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#6c757d">Silver Layer</td><td style="text-align:right">6,921</td><td style="font-size:11px;color:#555">SHA256 hash applied to PhoneService: PII column PhoneService hashed for privacy compliance</td></tr><tr><td style="font-weight:600;color:#6c757d">Silver (step dedup_silver)</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#6c757d">Silver Layer</td><td style="text-align:right">6,902</td><td style="font-size:11px;color:#555">Remove duplicate rows: Removed 161 duplicate rows in Silver layer</td></tr><tr><td style="font-weight:600;color:#28a745">Silver Layer</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#28a745">Gold Layer</td><td style="text-align:right">3</td><td style="font-size:11px;color:#555">Aggregation by channel : business KPI summaries (3 groups)</td></tr><tr><td style="font-weight:600;color:#004085">Gold Layer</td><td style="text-align:center;color:#999">→</td><td style="font-weight:600;color:#004085">Churn Analytics Dashboard, ML Churn Prediction Model, Business Strategy Team</td><td style="text-align:right">3</td><td style="font-size:11px;color:#555">Downstream consumption : dashboards and reporting</td></tr></tbody></table>
+<p style="font-size:12px;color:#856404;margin-top:10px">🔐 <strong>PII Masking applied in Silver layer:</strong> gender, PhoneService : SHA256 hashed before leaving Bronze.</p>
+</div>
+
+<!-- S8: Pipeline Orchestration -->
+<div id="orchestration" class="section level2">
+<h2>Pipeline Orchestration</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">Orchestration is the scheduling and automation layer : it ensures the pipeline runs at the right time, handles failures gracefully, and alerts the team when something goes wrong. This section shows the pipeline schedule, retry logic, and health monitoring configuration.</p>
+<div id="orch-config" class="section level3">
+<h3>Pipeline Schedule and Run Configuration</h3>
+<p style="font-size:12px;color:#666;margin-bottom:8px">The DAG (Directed Acyclic Graph) is the Airflow workflow that runs the pipeline automatically. It defines when the pipeline runs, how many times to retry on failure, and what order the steps execute in.</p>
+<table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>
+<tr><td>Pipeline Name (DAG ID)</td><td><code>telco_churn_batch2_pipeline</code></td></tr>
+<tr><td>When It Runs (Schedule)</td><td><code>0 6 * * *</code> (daily at 6:00 AM)</td></tr>
+<tr><td>Retry on Failure</td><td>3 retries with a 5-minute wait between each attempt</td></tr>
+<tr><td>Simultaneous Runs Allowed</td><td>1 only (prevents duplicate processing)</td></tr>
+<tr><td>Maximum Allowed Run Time (SLA)</td><td>2 hours. Alert triggers if exceeded.</td></tr>
+<tr><td>Quality Gate</td><td>If data quality checks fail, the pipeline stops and sends an alert instead of loading bad data</td></tr>
+<tr><td>Step Order</td><td>Extract data → Clean and transform → Run quality checks → Load to destination → Validate → Send notification</td></tr>
+</tbody></table>
+</div>
+</div>
+
+<!-- S9: Business Insights and Recommendations -->
+<div id="insights" class="section level2">
+<h2>Business Insights and Recommendations</h2>
+<p style="font-size:13px;color:#555;margin-bottom:12px">This section translates technical pipeline results into actionable business observations. Each finding is ranked by priority (P0 = critical, P1 = important, P2 = informational) so the team knows what to act on first. These insights are automatically generated based on what the pipeline observed in the data during this run.</p>
+<table><thead><tr><th>Priority</th><th>What Was Found</th><th>Why It Matters</th><th>What You Should Do</th><th>Expected Outcome</th></tr></thead>
+<tbody><tr><td><strong>P2</strong></td><td>DQ Score: 96.4% Target Met ✅</td><td style="font-size:11px">All 27 DQ checks passed post-transform.</td><td style="font-size:11px">Continue monitoring DQ score across runs. Set up drift alerts.</td><td style="font-size:11px">Reliable, trusted data in Gold layer.</td></tr><tr><td><strong>P2</strong></td><td>Architecture: SIMPLE Fit Assessment</td><td style="font-size:11px">Simple ETL appropriate for current scale. Consider Medallion if volume or source count grows.</td><td style="font-size:11px">Review architecture quarterly as data volume and use cases grow.</td><td style="font-size:11px">Sustainable pipeline design aligned to business scale.</td></tr><tr><td><strong>P2</strong></td><td>7 Transformation Steps Completed</td><td style="font-size:11px">All transformation steps applied without errors. Full audit log available.</td><td style="font-size:11px">Review transform log periodically for redundant or obsolete steps.</td><td style="font-size:11px">Reproducible, auditable pipeline with documented transformation history.</td></tr></tbody></table>
+</div>
+
+<!-- Footer -->
+<div class="report-footer">
+  <div class="footer-subtitle" id="footer-dynamic-text"></div>
+</div>
+<script>
+(function() {
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var now = new Date();
+  document.getElementById("footer-dynamic-text").textContent =
+    "Confidential — Mu Sigma, Inc. — " + months[now.getMonth()] + " " + now.getFullYear();
+})();
+</script>
+
+</div><!-- /toc-content -->
+</div><!-- /row -->
+</div><!-- /main-container -->
+
+<!-- TOC Builder (canonical MuSigma template script) -->
+<script>
+$(document).ready(function() {
+  var $toc = $('#TOC');
+  var $content = $('.toc-content');
+  var headers = [];
+  var headerIdCounter = 0;
+  $content.find('h2, h3').each(function() {
+    var $h = $(this);
+    var level = this.tagName === 'H2' ? 2 : 3;
+    var id = $h.attr('id');
+    if (!id) { var $parent = $h.closest('.section[id]'); if ($parent.length) id = $parent.attr('id'); }
+    if (!id) { id = 'section-' + headerIdCounter; $h.attr('id', id); }
+    headerIdCounter++;
+    headers.push({ text: $h.text().trim(), id: id, level: level, el: $h });
+  });
+  if (!headers.length) return;
+  var h2n = 0, h3n = 0, html = '', inHeader = false, inSub = false, hIdx = 0;
+  for (var i = 0; i < headers.length; i++) {
+    var h = headers[i]; var label = '';
+    if (h.level === 2) {
+      h2n++; h3n = 0; label = h2n + '. ' + h.text;
+      if (inSub) { html += '</ul>'; inSub = false; }
+      if (inHeader) { html += '</ul>'; inHeader = false; }
+      html += '<ul id="tocify-header' + hIdx + '" class="tocify-header list-group">';
+      html += '<li class="tocify-item list-group-item" data-unique="' + h.id + '">' + label + '</li>';
+      inHeader = true; hIdx++;
+    } else if (h.level === 3) {
+      h3n++; label = h2n + '.' + h3n + ' ' + h.text;
+      if (!inSub) { html += '<ul class="tocify-subheader list-group" data-tag="3">'; inSub = true; }
+      html += '<li class="tocify-item list-group-item" data-unique="' + h.id + '">' + label + '</li>';
+    }
+  }
+  if (inSub) html += '</ul>'; if (inHeader) html += '</ul>';
+  $toc.html(html);
+  $toc.find('.list-group-item').first().addClass('active');
+  function showActiveSub() {
+    var $active = $toc.find('.list-group-item.active');
+    var $parentUl = $active.closest('.tocify-header');
+    var $subParent = $active.closest('.tocify-subheader');
+    var $targetSub = $parentUl.length ? $parentUl.find('.tocify-subheader') : $subParent;
+    $toc.find('.tocify-subheader').not($targetSub).slideUp(150);
+    if ($targetSub && $targetSub.length && $targetSub.is(':hidden')) $targetSub.slideDown(250);
+  }
+  showActiveSub();
+  var isScrolling = false;
+  $toc.on('click', '.list-group-item', function(e) {
+    e.preventDefault();
+    var targetId = $(this).data('unique');
+    var $target = $('[id="' + targetId + '"]').first();
+    if ($target.length) {
+      isScrolling = true;
+      $toc.find('.list-group-item').removeClass('active');
+      $(this).addClass('active'); showActiveSub();
+      $('html, body').stop().animate({ scrollTop: $target.offset().top - 60 }, 400, function() {
+        setTimeout(function() { isScrolling = false; }, 100);
+      });
+    }
+  });
+  var scrollTimer;
+  $(window).on('scroll', function() {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function() {
+      if (isScrolling) return;
+      var scrollTop = $(window).scrollTop() + 80;
+      var activeHeader = null;
+      for (var j = headers.length - 1; j >= 0; j--) {
+        var $el = headers[j].el;
+        var $section = $el.closest('.section[id]');
+        var top = ($section.length ? $section : $el).offset().top;
+        if (top <= scrollTop) { activeHeader = headers[j]; break; }
+      }
+      if (activeHeader) {
+        $toc.find('.list-group-item').removeClass('active');
+        $toc.find('.list-group-item[data-unique="' + activeHeader.id + '"]').addClass('active');
+        showActiveSub();
+      }
+    }, 50);
+  });
+});
+</script>
+
+</body>
+</html>
